@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Beehive Sub Spot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:title" content="Beehive Sub Spot">
+  <meta property="og:description" content="Tap to claim this Beehive Sports sub spot.">
+  <meta property="og:site_name" content="Beehive Sports">
+  <style>
+    html { background: #fff; color-scheme: light; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: #222;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.125rem;
+      line-height: 1.5;
+      padding: 2.5rem 1.25rem;
+    }
+    main { max-width: 36rem; }
+    p { margin: 0 0 1rem; }
+    a { color: #222; }
+    #note { display: none; }
+    html.no-code #opening { display: none; }
+    html.no-code #note { display: block; }
+  </style>
+  <script>
+    (function () {
+      var claim = "https://script.google.com/macros/s/AKfycbz09fWvxZT4wXeQj21x103CksE0bTcsxg9NxqhEoFc_yEZLe2rsY0-cDyQ8iuyxicSzeg/exec";
+      try {
+        var search = window.location.search || "";
+        var hasCode = new URLSearchParams(search).getAll("r").some(function (value) {
+          return value && value.trim();
+        });
+        if (hasCode) {
+          var dest = claim + search;
+          var meta = document.createElement("meta");
+          meta.httpEquiv = "refresh";
+          meta.setAttribute("content", "2;url=" + dest);
+          document.head.appendChild(meta);
+          window.location.replace(dest);
+          return;
+        }
+      } catch (err) {}
+      document.documentElement.className = "no-code";
+    })();
+  </script>
+  <noscript>
+    <style>
+      #opening { display: none !important; }
+      #note { display: block !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+  <main id="opening">
+    <p>Opening your sub spot…</p>
+    <p>Beehive Sports</p>
+  </main>
+  <main id="note">
+    <p>This link is for claiming a Beehive Sports sub spot. Need a sub? Text the Beehive Sub Hotline at (385) 420-5258.</p>
+    <p><a href="https://www.beehivesports.com">https://www.beehivesports.com</a></p>
+  </main>
+</body>
+</html>
