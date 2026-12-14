@@ -15,118 +15,201 @@
   <meta property="og:image:alt" content="Beehive Sport & Social Club">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://sub.beehivesports.com/og-image.png">
+  <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/beehive-logo.png">
   <style>
     html { background: #fff; color-scheme: light; }
-    body {
-      margin: 0;
-      background: #fff;
-      color: #222;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.125rem;
-      line-height: 1.5;
-      padding: 2.5rem 1.25rem;
-    }
-    .page { max-width: 36rem; }
+    body { margin: 0; background: #fff; color: #222; font-family: system-ui, -apple-system, sans-serif; font-size: 1.1rem; line-height: 1.45; padding: 2rem 1.1rem; }
+    .page { max-width: 28rem; margin: 0 auto; }
     p { margin: 0 0 1rem; }
     a { color: #222; }
-    .wordmark {
-      display: block;
-      width: 220px;
-      max-width: 80%;
-      height: auto;
-      margin: 0 auto 1.25rem;
-    }
-    #note, #filled, #unknown { display: none; }
-    html.no-code #opening { display: none; }
-    html.no-code #note { display: block; }
-    html.is-filled #opening { display: none; }
-    html.is-filled #filled { display: block; }
-    html.is-unknown #opening { display: none; }
-    html.is-unknown #unknown { display: block; }
-    a.btn {
-      display: inline-block;
-      margin-top: .25rem;
-      padding: .8rem 1.4rem;
-      background: #f5b400;
-      color: #000;
-      border-radius: 8px;
-      text-decoration: none;
-      font-family: system-ui, sans-serif;
-      font-weight: 600;
-    }
-    .small { font-size: .9rem; color: #555; }
+    .wordmark { display: block; width: 200px; max-width: 70%; height: auto; margin: 0 auto 1.25rem; }
+    h1 { font-size: 1.45rem; margin: 0 0 1rem; }
+    input[type=text], input[type=tel] { font-size: 1.1rem; padding: .7rem; width: 100%; box-sizing: border-box; margin: .3rem 0 .6rem; border: 1px solid #bbb; border-radius: 8px; }
+    .opt { display: block; margin: .35rem 0; }
+    button, a.btn { display: inline-block; font-size: 1.15rem; padding: .85rem 1.2rem; background: #f5b400; color: #000; border: 0; border-radius: 10px; text-decoration: none; font-weight: 600; cursor: pointer; }
+    button.wide { width: 100%; }
+    button.plain { background: #eee; }
+    button[disabled] { opacity: .6; }
+    .small { font-size: .85rem; color: #555; }
+    .err { color: #b00020; }
+    .muted { color: #666; }
+    .view { display: none; }
+    .view.on { display: block; }
   </style>
-  <script>
-    (function () {
-      var claim = "https://script.google.com/macros/s/AKfycbz09fWvxZT4wXeQj21x103CksE0bTcsxq9NxqhEoFc_yEZLe2rsY0-cDyQ8iuyxicSzeg/exec";
-      var root = document.documentElement, settled = false, search = "", code = "";
-      try {
-        search = window.location.search || "";
-        new URLSearchParams(search).getAll("r").forEach(function (value) {
-          if (!code && value && value.trim()) code = value.trim();
-        });
-      } catch (err) {}
-      if (!code) { root.className = "no-code"; return; }
-      var dest = claim + search;
-      // Forward to the claim page (what this page always did). Used for open spots and whenever the status check cannot answer.
-      function go() { if (settled) return; settled = true; window.location.replace(dest); }
-      function show(cls) {
-        if (settled) return; settled = true;
-        var a = document.getElementById("try-anyway"); if (a) a.href = dest;
-        root.className = cls;
-      }
-      function answer(s) { if (s === "filled") show("is-filled"); else if (s === "unknown") show("is-unknown"); else go(); }
-      // If the status check has not answered in 7 seconds, forward anyway so a slow or broken check never blocks a real claim.
-      window.setTimeout(go, 7000);
-      var statusUrl = claim + "?status=1&r=" + encodeURIComponent(code);
-      try {
-        if (window.fetch && window.AbortController) {
-          var ctl = new AbortController();
-          window.setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 6000);
-          window.fetch(statusUrl, { credentials: "omit", cache: "no-store", signal: ctl.signal })
-            .then(function (res) { return res.json(); })
-            .then(function (j) { answer(j && j.s); })
-            .catch(go);
-        } else {
-          window.__beehiveStatus = function (j) { answer(j && j.s); };
-          var tag = document.createElement("script");
-          tag.src = statusUrl + "&callback=__beehiveStatus";
-          tag.onerror = go;
-          document.head.appendChild(tag);
-        }
-      } catch (err) { go(); }
-    })();
-  </script>
-  <noscript>
-    <style>
-      #opening { display: none !important; }
-      #note { display: block !important; }
-    </style>
-  </noscript>
 </head>
 <body>
   <div class="page">
-    <img class="wordmark" src="/beehive-logo.png" alt="Beehive Sport & Social Club" width="220">
-    <main id="opening">
-      <p>Opening your sub spot…</p>
-      <p>Beehive Sports</p>
-    </main>
-    <main id="filled">
-      <h1 style="font-size:1.5rem;margin:0 0 1rem">This spot's been filled, thanks!</h1>
-      <p>Watch the Beehive Sports Subs group for the next one.</p>
-      <p><a class="btn" href="https://www.beehivesports.com">Go to beehivesports.com</a></p>
-    </main>
-    <main id="unknown">
-      <p>We can't find that sub spot. The link may be old or mistyped.</p>
-      <p>Watch the Beehive Sports Subs group for the next one, or text the Beehive Sub Hotline at (385) 420-5258.</p>
-      <p><a class="btn" href="https://www.beehivesports.com">Go to beehivesports.com</a></p>
-      <p class="small"><a id="try-anyway" href="#">Open the claim page anyway</a></p>
-    </main>
-    <main id="note">
+    <img class="wordmark" src="/beehive-logo.png" alt="Beehive Sport & Social Club" width="200">
+    <main id="v-loading" class="view on"><p>Opening your sub spot…</p></main>
+    <main id="v-note" class="view">
       <p>This link is for claiming a Beehive Sports sub spot. Need a sub? Text the Beehive Sub Hotline at (385) 420-5258.</p>
       <p><a href="https://www.beehivesports.com">https://www.beehivesports.com</a></p>
     </main>
+    <main id="v-filled" class="view">
+      <h1>This spot's been filled, thanks!</h1>
+      <p>Watch the Beehive Sports Subs group for the next one.</p>
+      <p><a class="btn" href="https://www.beehivesports.com">Go to beehivesports.com</a></p>
+    </main>
+    <main id="v-unknown" class="view">
+      <p>We can't find that sub spot. The link may be old or mistyped.</p>
+      <p>Watch the Beehive Sports Subs group for the next one, or text the Beehive Sub Hotline at (385) 420-5258.</p>
+      <p><a class="btn" href="https://www.beehivesports.com">Go to beehivesports.com</a></p>
+    </main>
+    <main id="v-form" class="view">
+      <h1 id="f-title">Sub spot</h1>
+      <div id="f-game"></div>
+      <p id="f-spots"></p>
+      <p id="f-msg" class="err"></p>
+      <form id="f">
+        <input id="f-name" type="text" name="name" placeholder="Your name" autocomplete="name" maxlength="80" required>
+        <input id="f-phone" type="tel" name="phone" placeholder="Your mobile number" inputmode="tel" autocomplete="tel" maxlength="30" required>
+        <div id="f-pick"></div>
+        <button id="f-go" class="wide" type="submit">Claim my spot</button>
+      </form>
+      <p id="f-none" class="view">No other spots are open right now. Watch the group for the next one.</p>
+      <p class="small">We'll share your name and number with the person who asked for the sub. You'll see their number on the next page.<br>"Any gender" spots are open to everyone.<br>Beehive Sports won't text you about this spot. <a href="https://www.beehivesports.com/page/smsprivacy">Privacy</a></p>
+    </main>
+    <main id="v-confirm" class="view">
+      <h1 id="c-q">This spot is for a woman.</h1>
+      <p id="c-ask">Do you identify as a woman?</p>
+      <p><button id="c-yes" class="wide" type="button">Yes, claim it</button></p>
+      <p><button id="c-no" class="wide plain" type="button">No</button></p>
+    </main>
+    <main id="v-done" class="view">
+      <h1>You're in! ✅</h1>
+      <div id="d-game"></div>
+      <p id="d-spot"></p>
+      <p id="d-who"></p>
+      <p><b>Add to calendar</b><br><a id="d-gcal" href="#">📅 Google Calendar</a> &nbsp;·&nbsp; <a id="d-ics" href="#" download="beehive-sub.ics">🍎 iPhone / Apple Calendar</a></p>
+      <p><b>Screenshot this. See you out there.</b></p>
+    </main>
+    <main id="v-msg" class="view">
+      <p id="m-text"></p>
+      <p><a class="btn" href="https://www.beehivesports.com">Go to beehivesports.com</a></p>
+    </main>
+    <main id="v-error" class="view">
+      <h1>Hmm, we couldn't reach the sub spot.</h1>
+      <p id="e-text">Check your signal and try again.</p>
+      <p><button id="e-retry" type="button">Try again</button></p>
+      <p class="small">Still stuck? <a id="e-old" href="#">Open the old claim page</a>. If that shows a Google error, open this link in a private / incognito tab, or text the Beehive Sub Hotline at (385) 420-5258.</p>
+    </main>
   </div>
+  <script>
+  (function () {
+    // The only web-app address on this page (the hotline's health check requires exactly one, and it must be the live one).
+    var EXEC = "https://script.google.com/macros/s/AKfycbz09fWvxZT4wXeQj21x103CksE0bTcsxq9NxqhEoFc_yEZLe2rsY0-cDyQ8iuyxicSzeg/exec";
+    var LABEL = {F: "Woman", M: "Man", A: "Any gender"}, WORD = {F: "a woman", M: "a man", A: "anyone"};
+    var $ = function (id) { return document.getElementById(id); };
+    var code = "", spot = null, skip = "", pendingK = "", lastBody = null;
+    try { new URLSearchParams(location.search).getAll("r").forEach(function (v) { if (!code && v && v.trim()) code = v.trim(); }); } catch (e) {}
+    function show(id) { var v = document.querySelectorAll("main.view"); for (var i = 0; i < v.length; i++) v[i].className = "view"; $(id).className = "view on"; window.scrollTo(0, 0); }
+    function oldLink() { return EXEC + "?r=" + encodeURIComponent(code); }
+    function fail(text) { $("e-text").textContent = text || "Check your signal and try again."; $("e-old").href = oldLink(); show("v-error"); }
+    function msg(text) { $("m-text").textContent = text; show("v-msg"); }
+    // Calls the Apps Script with no cookies (so signed-in Google accounts can't redirect it to the /u/0/ error page).
+    function call(url, opts) {
+      opts = opts || {};
+      opts.credentials = "omit"; opts.cache = "no-store"; opts.redirect = "follow";
+      var ctl = window.AbortController ? new AbortController() : null;
+      if (ctl) { opts.signal = ctl.signal; setTimeout(function () { ctl.abort(); }, 15000); }
+      return fetch(url, opts).then(function (res) { return res.json(); });
+    }
+    function gameHtml(el, g) {
+      el.textContent = "";
+      var p = document.createElement("p"), b = document.createElement("b");
+      b.textContent = g.team; p.appendChild(b);
+      [g.opp ? " vs " + g.opp : null].forEach(function (t) { if (t) p.appendChild(document.createTextNode(t)); });
+      [g.when, g.loc, g.league].forEach(function (t) { if (t) { p.appendChild(document.createElement("br")); p.appendChild(document.createTextNode(t)); } });
+      el.appendChild(p);
+      if (g.multi) { var m = document.createElement("p"); m.textContent = "Each spot covers both games."; el.appendChild(m); }
+    }
+    function openKinds() { var a = []; spot.slots.forEach(function (s) { if (s.open && a.indexOf(s.k) < 0 && s.k !== skip) a.push(s.k); }); return a; }
+    function drawForm(note) {
+      var g = spot.game;
+      $("f-title").textContent = g.emoji + (spot.slots.length > 1 ? " Sub spots" : " Sub spot");
+      gameHtml($("f-game"), g);
+      $("f-spots").textContent = spot.slots.map(function (s, i) { return (spot.slots.length > 1 ? "Spot " + (i + 1) + ": " : "Spot: ") + s.label + (s.open ? " (open)" : " (filled)"); }).join("  ·  ");
+      $("f-msg").textContent = note || "";
+      var kinds = openKinds(), pick = $("f-pick");
+      pick.textContent = "";
+      $("f").style.display = kinds.length ? "" : "none";
+      $("f-none").className = kinds.length ? "view" : "view on";
+      if (kinds.length > 1) {
+        var h = document.createElement("p"); h.innerHTML = "<b>Which spot?</b>"; pick.appendChild(h);
+        kinds.forEach(function (k, i) {
+          var l = document.createElement("label"), r = document.createElement("input");
+          l.className = "opt"; r.type = "radio"; r.name = "k"; r.value = k; r.checked = i === 0;
+          l.appendChild(r); l.appendChild(document.createTextNode(" " + LABEL[k] + " spot")); pick.appendChild(l);
+        });
+      }
+      $("f-go").disabled = false;
+      show("v-form");
+    }
+    function load(note) {
+      return call(EXEC + "?api=spot&r=" + encodeURIComponent(code)).then(function (j) {
+        if (j && j.s === "open" && j.game && j.slots) { spot = j; drawForm(note); }
+        else if (j && j.s === "filled") show("v-filled");
+        else if (j && j.s === "unknown") show("v-unknown");
+        else fail();
+      }, function () { fail(); });
+    }
+    function chosenK() { var r = document.querySelector('input[name="k"]:checked'); var ks = openKinds(); return r ? r.value : (ks[0] || "A"); }
+    function send(body) {
+      lastBody = body;
+      $("f-go").disabled = true; $("c-yes").disabled = true;
+      return call(EXEC + "?api=claim", {method: "POST", body: JSON.stringify(body)}).then(answer, function () {
+        fail("We couldn't confirm your claim. Tap Try again: if you already got the spot it will say so.");
+      }).then(function () { $("c-yes").disabled = false; });
+    }
+    function answer(j) {
+      var s = j && j.s;
+      if (s === "won") return done(j);
+      if (s === "confirm") { pendingK = lastBody.k; $("c-q").textContent = "This spot is for " + WORD[pendingK] + "."; $("c-ask").textContent = "Do you identify as " + WORD[pendingK] + "?"; return show("v-confirm"); }
+      if (s === "genderno") { skip = lastBody.k; return load("Sorry, this spot is saved for " + WORD[skip] + " and that doesn't match your Beehive registration, so it stays open. Think that's a mistake? Email lindsey@beehivesports.com."); }
+      if (s === "taken") return load("Sorry, someone just took that spot.");
+      if (s === "stale") return load("That page was out of date. Please try again.");
+      if (s === "badinput") { $("f-msg").textContent = "Please enter your name and a 10-digit mobile number."; $("f-go").disabled = false; return show("v-form"); }
+      if (s === "mine") return msg("You already have a spot on this request. Thanks! 🙌 One spot per person.");
+      if (s === "many") return msg("Sorry, that number has already claimed " + (j.max || 3) + " spots today, so we can't add another one. Think that's a mistake? Email lindsey@beehivesports.com.");
+      if (s === "busy") return msg("Lots of tries on this spot right now. Please wait a few minutes and try again.");
+      if (s === "filled") return show("v-filled");
+      if (s === "unknown") return show("v-unknown");
+      fail();
+    }
+    function done(j) {
+      gameHtml($("d-game"), j.game);
+      $("d-spot").textContent = "Your spot: " + j.label + (j.game.multi ? " (both games)" : "");
+      var w = $("d-who"); w.textContent = "";
+      if (j.who && j.who.digits) {
+        w.appendChild(document.createTextNode(j.who.name ? j.who.name + " asked for the sub." : "The person who asked for the sub:"));
+        w.appendChild(document.createElement("br"));
+        var big = document.createElement("a"); big.href = "sms:" + j.who.digits; big.textContent = j.who.phone; big.style.fontSize = "22px"; w.appendChild(big);
+        w.appendChild(document.createElement("br"));
+        var t = document.createElement("a"); t.href = "sms:" + j.who.digits; t.textContent = "💬 Text"; w.appendChild(t);
+        w.appendChild(document.createTextNode("  ·  "));
+        var c = document.createElement("a"); c.href = "tel:" + j.who.digits; c.textContent = "📞 Call"; w.appendChild(c);
+        var n = document.createElement("span"); n.className = "small"; n.textContent = " Text them so they know you're coming." + (j.who.texted ? " We're texting them your name and number." : "");
+        w.appendChild(document.createElement("br")); w.appendChild(n);
+      } else {
+        w.textContent = "Asked by: " + ((j.who && j.who.captain) || "your teammate") + ". Find them in your game group or at the court.";
+      }
+      $("d-gcal").href = j.gcal || "#";
+      $("d-ics").href = "data:text/calendar;charset=utf-8," + encodeURIComponent(j.ics || "");
+      show("v-done");
+    }
+    $("f").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      send({r: code, t: spot.t, name: $("f-name").value, phone: $("f-phone").value, k: chosenK()});
+    });
+    $("c-yes").addEventListener("click", function () { var b = {}; for (var k in lastBody) b[k] = lastBody[k]; b.id = "yes"; send(b); });
+    $("c-no").addEventListener("click", function () { skip = pendingK; drawForm("No problem. That spot is saved for " + WORD[skip] + ", so it stays open."); });
+    $("e-retry").addEventListener("click", function () { if (lastBody) { show("v-loading"); send(lastBody); } else { show("v-loading"); load(); } });
+    if (!code) { show("v-note"); return; }
+    if (!window.fetch) { fail("This browser is too old for the Beehive page."); return; }
+    load();
+  })();
+  </script>
+  <noscript><p style="text-align:center">Please turn on JavaScript to claim this spot, or text the Beehive Sub Hotline at (385) 420-5258.</p></noscript>
 </body>
 </html>
