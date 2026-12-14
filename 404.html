@@ -37,29 +37,65 @@
       height: auto;
       margin: 0 auto 1.25rem;
     }
-    #note { display: none; }
+    #note, #filled, #unknown { display: none; }
     html.no-code #opening { display: none; }
     html.no-code #note { display: block; }
+    html.is-filled #opening { display: none; }
+    html.is-filled #filled { display: block; }
+    html.is-unknown #opening { display: none; }
+    html.is-unknown #unknown { display: block; }
+    a.btn {
+      display: inline-block;
+      margin-top: .25rem;
+      padding: .8rem 1.4rem;
+      background: #f5b400;
+      color: #000;
+      border-radius: 8px;
+      text-decoration: none;
+      font-family: system-ui, sans-serif;
+      font-weight: 600;
+    }
+    .small { font-size: .9rem; color: #555; }
   </style>
   <script>
     (function () {
       var claim = "https://script.google.com/macros/s/AKfycbz09fWvxZT4wXeQj21x103CksE0bTcsxq9NxqhEoFc_yEZLe2rsY0-cDyQ8iuyxicSzeg/exec";
+      var root = document.documentElement, settled = false, search = "", code = "";
       try {
-        var search = window.location.search || "";
-        var hasCode = new URLSearchParams(search).getAll("r").some(function (value) {
-          return value && value.trim();
+        search = window.location.search || "";
+        new URLSearchParams(search).getAll("r").forEach(function (value) {
+          if (!code && value && value.trim()) code = value.trim();
         });
-        if (hasCode) {
-          var dest = claim + search;
-          var meta = document.createElement("meta");
-          meta.httpEquiv = "refresh";
-          meta.setAttribute("content", "2;url=" + dest);
-          document.head.appendChild(meta);
-          window.location.replace(dest);
-          return;
-        }
       } catch (err) {}
-      document.documentElement.className = "no-code";
+      if (!code) { root.className = "no-code"; return; }
+      var dest = claim + search;
+      // Forward to the claim page (what this page always did). Used for open spots and whenever the status check cannot answer.
+      function go() { if (settled) return; settled = true; window.location.replace(dest); }
+      function show(cls) {
+        if (settled) return; settled = true;
+        var a = document.getElementById("try-anyway"); if (a) a.href = dest;
+        root.className = cls;
+      }
+      function answer(s) { if (s === "filled") show("is-filled"); else if (s === "unknown") show("is-unknown"); else go(); }
+      // If the status check has not answered in 7 seconds, forward anyway so a slow or broken check never blocks a real claim.
+      window.setTimeout(go, 7000);
+      var statusUrl = claim + "?status=1&r=" + encodeURIComponent(code);
+      try {
+        if (window.fetch && window.AbortController) {
+          var ctl = new AbortController();
+          window.setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 6000);
+          window.fetch(statusUrl, { credentials: "omit", cache: "no-store", signal: ctl.signal })
+            .then(function (res) { return res.json(); })
+            .then(function (j) { answer(j && j.s); })
+            .catch(go);
+        } else {
+          window.__beehiveStatus = function (j) { answer(j && j.s); };
+          var tag = document.createElement("script");
+          tag.src = statusUrl + "&callback=__beehiveStatus";
+          tag.onerror = go;
+          document.head.appendChild(tag);
+        }
+      } catch (err) { go(); }
     })();
   </script>
   <noscript>
@@ -75,6 +111,17 @@
     <main id="opening">
       <p>Opening your sub spot…</p>
       <p>Beehive Sports</p>
+    </main>
+    <main id="filled">
+      <h1 style="font-size:1.5rem;margin:0 0 1rem">This spot's been filled, thanks!</h1>
+      <p>Watch the Beehive Sports Subs group for the next one.</p>
+      <p><a class="btn" href="https://www.beehivesports.com">Go to beehivesports.com</a></p>
+    </main>
+    <main id="unknown">
+      <p>We can't find that sub spot. The link may be old or mistyped.</p>
+      <p>Watch the Beehive Sports Subs group for the next one, or text the Beehive Sub Hotline at (385) 420-5258.</p>
+      <p><a class="btn" href="https://www.beehivesports.com">Go to beehivesports.com</a></p>
+      <p class="small"><a id="try-anyway" href="#">Open the claim page anyway</a></p>
     </main>
     <main id="note">
       <p>This link is for claiming a Beehive Sports sub spot. Need a sub? Text the Beehive Sub Hotline at (385) 420-5258.</p>
