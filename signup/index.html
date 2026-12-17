@@ -45,7 +45,6 @@
   <main id="v-form" class="view">
     <h1 id="t-title"></h1>
     <p id="t-desc"></p>
-    <p id="f-left" class="muted"></p>
     <p id="f-msg" class="err"></p>
     <form id="f" novalidate>
       <input id="name" type="text" name="name" placeholder="Your full name" autocomplete="name" maxlength="80" required>
@@ -67,13 +66,13 @@
     <p class="small">We only use your info to get you on this team.</p>
   </main>
   <main id="v-done" class="view">
-    <h1>You're in! ✅</h1>
+    <h1>Thanks for signing up!</h1>
     <p id="d-text"></p>
     <p><a class="btn" href="https://www.beehivesports.com">Go to beehivesports.com</a></p>
   </main>
   <main id="v-closed" class="view">
     <h1>Sign-ups are closed</h1>
-    <p>Thanks for checking! This one is full or done for now.</p>
+    <p>Thanks for checking! Sign-ups for this team are closed for now.</p>
     <p><a class="btn" href="https://www.beehivesports.com">Go to beehivesports.com</a></p>
   </main>
   <main id="v-unknown" class="view">
@@ -106,7 +105,6 @@
     document.title = j.title || "Beehive Team Sign-Up";
     $("t-title").textContent = j.title || "Team Sign-Up";
     $("t-desc").textContent = j.description || "";
-    $("f-left").textContent = j.left > 0 ? (j.left === 1 ? "1 spot left." : j.left + " spots left.") : "The spots are full. You can join the wait list.";
     var f = FOR[j.forWho];
     $("for-box").style.display = f ? "" : "none";
     if (f) { $("for-title").textContent = f[0]; $("for-choice").textContent = f[1]; }
@@ -140,8 +138,7 @@
     call(EXEC + "?api=signup", { method: "POST", body: JSON.stringify(body) }).then(function (j) {
       var s = j && j.s;
       if (s === "ok") {
-        $("d-text").textContent = j.waitlist ? "The spots are full right now, so we put you on the wait list. We'll reach out if a spot opens up."
-          : (j.thanks || "Thanks! We'll reach out soon.");
+        $("d-text").textContent = j.thanks || "We'll reach out to let you know if a spot is still open.";
         return show("v-done");
       }
       if (s === "dup") return msg("Looks like you already signed up with that email. Thanks!");
